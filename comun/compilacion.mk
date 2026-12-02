@@ -1,10 +1,14 @@
 ARMGNU ?= aarch64-linux-gnu
 
 AOPS = -g --warn --fatal-warnings
-ASM_SRCS = $(wildcard *.s)
+COMMON_DIR := ../comun
+ASM_SRCS = $(sort $(notdir $(wildcard *.s $(COMMON_DIR)/*.s)))
+MEMMAP = $(COMMON_DIR)/memmap
+
+vpath %.s $(COMMON_DIR)
 ASM_OBJS = $(ASM_SRCS:%.s=%.o)
 
-.PHONY: clean
+.PHONY: all clean runQEMU runGDB
 
 all: kernel8.img
 
@@ -14,8 +18,8 @@ all: kernel8.img
 clean:
 	rm -f *.o memory_map.txt kernel8.list kernel8.img kernel8.elf
 
-kernel8.img: memmap $(ASM_OBJS)
-	$(ARMGNU)-ld $(ASM_OBJS) -T memmap -o kernel8.elf -M > memory_map.txt
+kernel8.img: $(MEMMAP) $(ASM_OBJS) $(MAKEFILE_LIST)
+	$(ARMGNU)-ld $(ASM_OBJS) -T $(MEMMAP) -o kernel8.elf -M > memory_map.txt
 	$(ARMGNU)-objdump -D kernel8.elf > kernel8.list
 	$(ARMGNU)-objcopy kernel8.elf -O binary kernel8.img
 

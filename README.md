@@ -3,40 +3,33 @@
 
 * Configuración de pantalla: `640x480` pixels, formato `ARGB` 32 bits.
 * El registro `X0` contiene la dirección base del FrameBuffer (Pixel 1).
-* El código de cada consigna debe ser escrito en el archivo _app.s_.
-* El archivo _start.s_ contiene la inicialización del FrameBuffer **(NO EDITAR)**, al finalizar llama a _app.s_.
-* El código de ejemplo pinta toda la pantalla un solo color.
+* Cada variante tiene su propio `app.s`, que se ejecuta después de inicializar el framebuffer.
 
 ## Estructura
 
-* **[app.s](app.s)** Este archivo contiene a apliación. Todo el hardware ya está inicializado anteriormente.
-* **[start.s](start.s)** Este archivo realiza la inicialización del hardware.
-* **[Makefile](Makefile)** Archivo que describe como construir el software _(que ensamblador utilizar, que salida generar, etc)_.
-* **[memmap](memmap)** Este archivo contiene la descripción de la distribución de la memoria del programa y donde colocar cada sección.
+| Carpeta | Contenido |
+| --- | --- |
+| [`imagen/`](imagen/) | Ejercicio 1. Imagen estática. |
+| [`movimiento/`](movimiento/) | Ejercicio 2. Animación de una esfera y dibujo del dragón. |
+| [`comun/`](comun/) | Rutinas de dibujo compartidas, inicialización del hardware, mapa de memoria y reglas de compilación. |
 
-* **README.md** este archivo.
+El [informe](INFORME.md) describe ambas consignas.
 
 ## Uso
 
-El archivo _Makefile_ contiene lo necesario para construir el proyecto.
-Se pueden utilizar otros archivos **.s** si les resulta práctico para emprolijar el código y el Makefile los ensamblará.
-
-**Para correr el proyecto ejecutar**
+Desde la raíz del repositorio, compilá la variante que quieras con su Makefile.
 
 ```bash
-$ make runQEMU
+make -C imagen
+make -C movimiento
 ```
-Esto construirá el código y ejecutará qemu para su emulación.
 
-Si qemu se queja con un error parecido a `qemu-system-aarch64: unsupported machine type`, prueben cambiar `raspi3` por `raspi3b` en la receta `runQEMU` del **Makefile** (línea 23 si no lo cambiaron).
-
-**Para correr el gpio manager**
+Para compilar y ejecutar una variante en QEMU, usá uno de estos comandos.
 
 ```bash
-$ make runGPIOM
+make -C imagen runQEMU
+make -C movimiento runQEMU
 ```
-
-Ejecutar *luego* de haber corrido qemu.
 
 ## Como correr qemu y gcc usando Docker containers
 
@@ -52,13 +45,12 @@ docker build -t famaf/rpi-qemu .
  * Para arrancarlo
 ```bash
 xhost +
-cd rpi-asm-framebuffer
 docker run -dt --name rpi-qemu --rm -v $(pwd):/local --privileged -e "DISPLAY=${DISPLAY:-:0.0}" -v /tmp/.X11-unix:/tmp/.X11-unix -v "$HOME/.Xauthority:/root/.Xauthority:rw" famaf/rpi-qemu
 ```
- * Para correr el emulador y el simulador de I/O
+ * Para correr una variante en el emulador, usá uno de estos comandos
 ```bash
-docker exec -d rpi-qemu make runQEMU
-docker exec -it rpi-qemu make runGPIOM
+docker exec -d rpi-qemu make -C imagen runQEMU
+docker exec -d rpi-qemu make -C movimiento runQEMU
 ```
  * Para terminar el container
 ```bash
@@ -74,13 +66,12 @@ docker build -t famaf/rpi-qemu .
  * Para arrancarlo
 ```bash
 xhost +
-cd rpi-asm-framebuffer
 docker run -dt --name rpi-qemu --rm -v $(pwd):/local --privileged -e "DISPLAY=host.docker.internal:0" -v /tmp/.X11-unix:/tmp/.X11-unix -v "$HOME/.Xauthority:/root/.Xauthority:rw" famaf/rpi-qemu
 ```
- * Para correr el emulador y el simulador de I/O
+ * Para correr una variante en el emulador, usá uno de estos comandos
 ```bash
-docker exec -d rpi-qemu make runQEMU
-docker exec -it rpi-qemu make runGPIOM
+docker exec -d rpi-qemu make -C imagen runQEMU
+docker exec -d rpi-qemu make -C movimiento runQEMU
 ```
  * Para terminar el container
 ```bash
